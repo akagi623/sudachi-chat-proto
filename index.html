@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ユウトからのLINE 〜18歳、巣立ちの実践チュートリアル〜 | 三徳プロトタイプ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左：スマホ風ゲーム画面 -->
+    <div class="phone-frame" id="phoneFrame" data-mood="calm">
+      <!-- ステータスバー -->
+      <div class="phone-statusbar">
+        <span id="statusClock">18:38</span>
+        <span class="status-date" id="statusDate">4月26日（日）</span>
+        <span class="status-icons">5G ▮▮▮ 84%</span>
+      </div>
+
+      <!-- タイトル画面オーバーレイ -->
+      <div class="screen-overlay active" id="titleScreen">
+        <div class="title-card">
+          <div class="proto-tag">NPO法人 三徳 プロトタイプ v0.2（実践チュートリアル版）</div>
+          <div class="title-avatar">ユ</div>
+          <h1>ユウトからのLINE</h1>
+          <p class="title-sub">〜18歳、巣立ちの実践チュートリアル〜</p>
+          <div class="title-story">
+            施設を卒業したばかりの友達<strong>ユウト（18歳・飲食店の社員寮）</strong>から届く相談に、具体的な手順をやり取りしながらアドバイスしよう。
+          </div>
+          <ul class="title-points">
+            <li>👆 <strong>書類タップ・予算スライダー・窓口セリフ作成</strong>で手順を体感</li>
+            <li>🎵 BGM・効果音つき（右上の🔊でいつでもON/OFF可）</li>
+            <li>🔄 失敗しても<strong>10秒で直前からやり直し</strong>OK</li>
+            <li>📊 最後に<strong>自立スキル5軸レーダーチャート＆実践メモ</strong>を出力</li>
+          </ul>
+          <button class="btn-primary" id="btnStartAll">▶ 第1話から通しでプレイ（全3話）</button>
+          <div class="ep-pick-label">または好きなエピソードから試遊</div>
+          <div class="ep-pick-grid">
+            <button class="ep-pick-btn" data-ep="0"><strong>Ep.1</strong><span>初任給と予算</span></button>
+            <button class="ep-pick-btn" data-ep="1"><strong>Ep.2</strong><span>青い封筒・役所</span></button>
+            <button class="ep-pick-btn" data-ep="2"><strong>Ep.3</strong><span>社員寮・SOS</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LINE風ヘッダー -->
+      <header class="chat-header">
+        <button class="header-back" id="btnHome" title="タイトルへ戻る">‹</button>
+        <div class="header-profile">
+          <div class="avatar" id="headerAvatar">ユ</div>
+          <div class="header-info">
+            <div class="header-name">ユウト（施設の同期）</div>
+            <div class="header-sub" id="headerSub">オンライン • 4月（退所1か月目）</div>
+          </div>
+        </div>
+        <button class="header-icon-btn" id="btnMute" title="BGM・効果音ON/OFF">🔊</button>
+        <button class="header-menu" id="btnTogglePanel" title="状態表示切替">状態</button>
+      </header>
+
+      <!-- ユウトのリアルタイム状態バー -->
+      <div class="status-strip" id="statusStrip">
+        <div class="stat-pill">
+          <span class="stat-label">所持金</span>
+          <span class="stat-val" id="valMoney">¥42,000</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">メンタル</span>
+          <div class="mini-bar"><div class="mini-fill" id="barMental" style="width:78%"></div></div>
+          <span class="stat-val" id="valMental">78</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">住まい</span>
+          <span class="stat-val" id="valHousing">社員寮</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">つながり</span>
+          <div class="mini-bar"><div class="mini-fill teal" id="barBond" style="width:75%"></div></div>
+          <span class="stat-val" id="valBond">75</span>
+        </div>
+      </div>
+
+      <!-- ステップ進行バー -->
+      <div class="step-strip" id="stepStrip">
+        <span class="step-ep" id="stepEpLabel">Ep.1 初任給とお金</span>
+        <span class="step-name" id="stepNameLabel">Step 1/4</span>
+      </div>
+
+      <!-- チャット本文 -->
+      <main class="chat-log" id="chatLog"></main>
+
+      <!-- 入力中インジケーター -->
+      <div class="typing-bar" id="typingBar">
+        <span class="typing-avatar">ユ</span>
+        <span class="typing-text" id="typingText">ユウトが入力中</span>
+        <span class="typing-dots"><i></i><i></i><i></i></span>
+      </div>
+
+      <!-- インタラクション領域（選択ボタン / 書類タップ / 予算スライダー / セリフ組み立て） -->
+      <section class="choices-area" id="choicesArea">
+        <div class="choices-hint" id="choicesHint">返信をえらぶ</div>
+        <div class="choices-list" id="choicesList"></div>
+      </section>
+
+      <!-- バッドエンド（連絡途絶など）モーダル -->
+      <div class="screen-overlay" id="badEndScreen">
+        <div class="modal-card bad-end-card">
+          <div class="bad-tag" id="badEndTag">連絡途絶（GAME OVER）</div>
+          <h2 id="badEndTitle">あれから、ユウトと連絡が取れなくなった。</h2>
+          <p class="bad-desc" id="badEndDesc"></p>
+
+          <div class="hint-box">
+            <div class="hint-title">💡 なぜこうなった？（実態データ＆攻略ヒント）</div>
+            <p id="badEndHint"></p>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-primary" id="btnRetryStep">🔄 この直前から10秒でやり直す</button>
+            <button class="btn-secondary" id="btnBadToResult">このまま採点結果を見る</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最終リザルト（レーダーチャート）画面 -->
+      <div class="screen-overlay" id="resultScreen">
+        <div class="result-scroll">
+          <div class="result-header">
+            <div class="result-tag" id="resultTag">実践チュートリアル結果</div>
+            <div class="result-rank-row">
+              <div class="rank-badge" id="resultRank">A</div>
+              <div>
+                <h2 id="resultType">頼れる伴走者タイプ</h2>
+                <p id="resultScoreText">総合スコア：82 / 100点</p>
+              </div>
+            </div>
+            <p class="result-summary" id="resultSummary"></p>
+          </div>
+
+          <!-- 5軸SVGレーダーチャート -->
+          <div class="radar-card">
+            <h3>あなたの「自立サポート力」5軸チャート</h3>
+            <div class="radar-wrap" id="radarWrap"></div>
+            <div class="axis-scores" id="axisScores"></div>
+          </div>
+
+          <!-- そのまま使える実践チートシート -->
+          <div class="knowledge-card-section">
+            <h3>📋 そのまま使える「実践チュートリアル・メモ」</h3>
+            <div class="knowledge-list" id="knowledgeList"></div>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-primary" id="btnPlayAgain">もう一度最初からプレイする</button>
+            <button class="btn-secondary" id="btnBackToChat">トーク履歴を見返す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：NPOメンバー・検証用 サイドパネル（PC画面で表示） -->
+    <aside class="side-panel" id="sidePanel">
+      <div class="side-head">
+        <h2>設計・検証パネル</h2>
+        <span class="side-badge">v0.2 実践版</span>
+      </div>
+      <p class="side-lead">
+        1発回答クイズではなく、「書類のどこを見るか」「予算をどう組むか」「窓口で何と言うか」を段階的に体験する実践チュートリアル設計です。
+      </p>
+
+      <div class="side-box">
+        <h3>現在の進行・サウンド</h3>
+        <div class="side-kv"><span>エピソード</span><strong id="sideChapter">タイトル</strong></div>
+        <div class="side-kv"><span>ステップ</span><strong id="sideStep">--</strong></div>
+        <div class="side-kv"><span>ユウトの切迫度</span><strong id="sideMood">穏やか（通常）</strong></div>
+        <div class="side-kv"><span>再生中BGM</span><strong id="sideBgm">待機中</strong></div>
+        <div class="side-kv"><span>やり直し回数</span><strong id="sideRetries">0回</strong></div>
+      </div>
+
+      <div class="side-box">
+        <h3>このエピソードの根拠データ</h3>
+        <p id="sideEvidence" class="side-evidence">
+          ゲームを開始すると、各エピソードがどの調査結果（厚労省・B4S・東京都・京都市調査など）に基づいているかがここに表示されます。
+        </p>
+      </div>
+
+      <div class="side-box">
+        <h3>リアルタイム5軸スコア</h3>
+        <div id="sideScores" class="side-scores"></div>
+      </div>
+
+      <div class="side-box side-tips">
+        <h3>v0.2 で追加した3つのミニ操作</h3>
+        <ul>
+          <li><strong>① 書類・DMタップ</strong>：給与明細・年金通知・闇バイトDMの「見るべき箇所／地雷」を直接タップして指摘</li>
+          <li><strong>② 手取り予算スライダー</strong>：11万円の振り分けを自分で動かして体感</li>
+          <li><strong>③ 窓口・SOSセリフ作成</strong>：役所や支援拠点にそのまま使える一言を組み立て</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script src="midi-player.js"></script>
+  <script src="scenario.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
